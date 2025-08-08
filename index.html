@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Earbuds - Smart Assistant</title>
+    <meta name="description" content="Transform any Bluetooth earbuds into smart AI assistants with custom wake words and intelligent conversations.">
+    <meta name="theme-color" content="#218088">
+    
+    <!-- PWA manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQUkgRWFyYnVkcyIsInNob3J0X25hbWUiOiJBSUVhcmJ1ZHMiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZjZmNmOSIsInRoZW1lX2NvbG9yIjoiIzIxODA4OCIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBNU5qQWdPVFl3SWo0OFkyOXNiM0lnUm1sc2JEMGlJekkxT0RBeE5Ua2lMejQ4Y0dGMGFDQmtQU0pOTkRnd01qQXRNekF3UTJZd0xURXlNeUF4TWpVdE1qVTJJRGt1T0VVdE16TTJkWGt3TFNBeE16QXVNalV0T1M0NFF6azNJREF1TURJZ016WXpJREF4SXpNM0xqVkZNall6SURFdE16Y3VOVG92UGp3dmNHRjBhRDQ4TDNOMlp6ND0iLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgOTYwIj48Y29sb3IgRmlsbD0iIzI1ODAxNTkiLz48cGF0aCBkPSJNNDgwMjAtMzAwQzYwLTEyMyAxMjUtMjU2IDkuOEUtMzM2dXkwLSAxMzAuMjUtOS44Qzk3IDBEMDI2MyAwMTM3LjVFTTYzIDEtMzcuNSovPjwvcGF0aD48L3N2Zz4=">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Preload critical resources -->
+    <link rel="preconnect" href="https://generativelanguage.googleapis.com">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Bar -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-screen="home" aria-label="Home">
+                <div class="nav-icon">🏠</div>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-screen="conversations" aria-label="Conversations">
+                <div class="nav-icon">💬</div>
+                <span>Chat</span>
+            </button>
+            <button class="nav-item" data-screen="devices" aria-label="Devices">
+                <div class="nav-icon">🎧</div>
+                <span>Devices</span>
+            </button>
+            <button class="nav-item" data-screen="settings" aria-label="Settings">
+                <div class="nav-icon">⚙️</div>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- Home/Dashboard Screen -->
+        <div class="screen active" id="home">
+            <div class="screen-header">
+                <h1>AI Earbuds</h1>
+                <div class="connection-indicator">
+                    <div class="status-dot"></div>
+                    <span>Ready</span>
+                </div>
+            </div>
+            
+            <div class="device-card">
+                <div class="device-info">
+                    <div class="device-icon">🎧</div>
+                    <div class="device-details">
+                        <h3 id="connected-device-name">No Device Connected</h3>
+                        <p id="connected-device-status">Connect earbuds to get started</p>
+                    </div>
+                </div>
+                <div class="audio-visualizer">
+                    <canvas id="audio-canvas" width="300" height="60"></canvas>
+                </div>
+            </div>
+
+            <div class="wake-word-status">
+                <div class="wake-word-header">
+                    <div class="mic-icon active" id="home-mic-icon" aria-label="Microphone active">🎤</div>
+                    <div class="wake-word-info">
+                        <h3 id="active-wake-word">"Hey Assistant" Active</h3>
+                        <p id="wake-word-status-text">Listening for your voice</p>
+                    </div>
+                </div>
+                <div class="accuracy-meter">
+                    <div class="accuracy-bar">
+                        <div class="accuracy-fill" id="wake-word-accuracy" style="width: 94%"></div>
+                    </div>
+                    <span class="accuracy-text" id="accuracy-percentage">94% accuracy</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-btn primary" id="voice-test-btn" aria-label="Test voice recognition">
+                    <div class="btn-icon">🎙️</div>
+                    <span>Test Voice</span>
+                </button>
+                <button class="action-btn secondary" data-screen="wake-word" aria-label="Train wake word">
+                    <div class="btn-icon">⚡</div>
+                    <span>Train Wake Word</span>
+                </button>
+            </div>
+
+            <div class="recent-activity">
+                <h4>Recent Activity</h4>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-time">Welcome!</div>
+                        <div class="activity-text">AI Assistant ready to help</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversations Screen -->
+        <div class="screen" id="conversations">
+            <div class="screen-header">
+                <h1>Conversations</h1>
+                <button class="header-btn" id="clear-chat" aria-label="Clear chat">Clear</button>
+            </div>
+            
+            <div class="chat-container" id="chat-container">
+                <div class="welcome-message" id="welcome-message">
+                    <div class="welcome-icon">🎧</div>
+                    <h3>Start a conversation</h3>
+                    <p>Say your wake word or tap the microphone to begin</p>
+                </div>
+            </div>
+
+            <div class="voice-input-area">
+                <div class="transcription-display" id="transcription-display"></div>
+                <button class="voice-btn" id="voice-input-btn" aria-label="Voice input">
+                    <div class="voice-icon">🎤</div>
+                    <span>Tap to speak</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Devices Screen -->
+        <div class="screen" id="devices">
+            <div class="screen-header">
+                <h1>My Devices</h1>
+                <button class="header-btn" id="scan-devices" aria-label="Scan for devices">Scan</button>
+            </div>
+            
+            <div class="devices-list">
+                <div class="device-item" data-device="airpods-pro">
+                    <div class="device-icon">🎧</div>
+                    <div class="device-info">
+                        <h4>AirPods Pro (3rd gen)</h4>
+                        <p>Available • 85% battery</p>
+                    </div>
+                    <button class="connect-btn">Connect</button>
+                </div>
+                
+                <div class="device-item" data-device="sony-wf">
+                    <div class="device-icon">🎧</div>
+                    <div class="device-info">
+                        <h4>Sony WF-1000XM4</h4>
+                        <p>Available • 92% battery</p>
+                    </div>
+                    <button class="connect-btn">Connect</button>
+                </div>
+                
+                <div class="device-item" data-device="galaxy-buds">
+                    <div class="device-icon">🎧</div>
+                    <div class="device-info">
+                        <h4>Galaxy Buds Pro</h4>
+                        <p>Available • 67% battery</p>
+                    </div>
+                    <button class="connect-btn">Connect</button>
+                </div>
+                
+                <div class="device-item" data-device="device-speakers">
+                    <div class="device-icon">📱</div>
+                    <div class="device-info">
+                        <h4>Device Speakers</h4>
+                        <p>Always available</p>
+                    </div>
+                    <button class="connect-btn">Connect</button>
+                </div>
+            </div>
+
+            <div class="bluetooth-section">
+                <button class="btn btn--secondary btn--full-width" id="bluetooth-scan" aria-label="Scan for Bluetooth devices">
+                    <span>🔍 Scan for Bluetooth Devices</span>
+                </button>
+                <p class="bluetooth-note">Use Web Bluetooth to connect your earbuds</p>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen" id="settings">
+            <div class="screen-header">
+                <h1>Settings</h1>
+            </div>
+            
+            <div class="settings-sections">
+                <div class="settings-section">
+                    <h3>AI Assistant</h3>
+                    <div class="setting-item">
+                        <label for="personality-select">Personality</label>
+                        <select id="personality-select" class="form-control">
+                            <option value="friendly" selected>Friendly Assistant</option>
+                            <option value="professional">Professional</option>
+                            <option value="technical">Technical Expert</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="response-speed">Response Speed</label>
+                        <select id="response-speed" class="form-control">
+                            <option value="0.8">Fast</option>
+                            <option value="1.0" selected>Normal</option>
+                            <option value="1.2">Slow</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="voice-selection">Voice</label>
+                        <select id="voice-selection" class="form-control">
+                            <option value="">Default Voice</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>API Configuration</h3>
+                    <div class="setting-item">
+                        <button class="setting-button" id="api-key-btn" aria-label="Configure API key">
+                            <span>Configure Gemini API Key</span>
+                            <div class="chevron">›</div>
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <div class="api-status" id="api-status">
+                            <span class="status-indicator"></span>
+                            <span class="status-text">No API key configured</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Wake Words</h3>
+                    <div class="setting-item">
+                        <button class="setting-button" data-screen="wake-word" aria-label="Manage wake words">
+                            <span>Manage Wake Words</span>
+                            <div class="chevron">›</div>
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <label for="wake-word-sensitivity">Sensitivity</label>
+                        <input type="range" id="wake-word-sensitivity" min="0.3" max="1.0" step="0.1" value="0.8" class="form-control">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Audio</h3>
+                    <div class="setting-item toggle-item">
+                        <label>Continuous Listening</label>
+                        <div class="toggle-switch active" data-setting="continuous_listening">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item toggle-item">
+                        <label>Audio Visualization</label>
+                        <div class="toggle-switch active" data-setting="audio_visualization">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Privacy</h3>
+                    <div class="setting-item toggle-item">
+                        <label>Conversation History</label>
+                        <div class="toggle-switch active" data-setting="conversation_history">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item toggle-item">
+                        <label>Background Listening</label>
+                        <div class="toggle-switch active" data-setting="background_listening">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wake Word Training Screen -->
+        <div class="screen" id="wake-word">
+            <div class="screen-header">
+                <button class="back-btn" data-screen="settings" aria-label="Back to settings">‹</button>
+                <h1>Wake Words</h1>
+            </div>
+            
+            <div class="wake-words-list">
+                <div class="wake-word-item active">
+                    <div class="wake-word-info">
+                        <h4>Hey Assistant</h4>
+                        <p>94% accuracy • Active</p>
+                    </div>
+                    <div class="wake-word-status active">Active</div>
+                </div>
+                
+                <div class="wake-word-item">
+                    <div class="wake-word-info">
+                        <h4>Hey Alex</h4>
+                        <p>88% accuracy • Trained</p>
+                    </div>
+                    <button class="activate-btn">Activate</button>
+                </div>
+                
+                <div class="wake-word-item">
+                    <div class="wake-word-info">
+                        <h4>Computer</h4>
+                        <p>Not trained</p>
+                    </div>
+                    <button class="train-btn">Train</button>
+                </div>
+            </div>
+
+            <button class="add-wake-word-btn" id="add-wake-word" aria-label="Add new wake word">
+                <div class="plus-icon">+</div>
+                <span>Add New Wake Word</span>
+            </button>
+
+            <div class="training-area hidden" id="training-area">
+                <div class="training-header">
+                    <h3>Train New Wake Word</h3>
+                    <input type="text" id="custom-wake-word" class="form-control" placeholder="Enter your custom wake word" style="margin-bottom: 16px;">
+                    <p>Say your wake word 5 times clearly</p>
+                </div>
+                
+                <div class="recording-visualizer">
+                    <canvas id="training-canvas" width="280" height="80"></canvas>
+                </div>
+                
+                <div class="training-progress">
+                    <div class="progress-dots">
+                        <div class="progress-dot" aria-label="Recording 1"></div>
+                        <div class="progress-dot" aria-label="Recording 2"></div>
+                        <div class="progress-dot" aria-label="Recording 3"></div>
+                        <div class="progress-dot" aria-label="Recording 4"></div>
+                        <div class="progress-dot" aria-label="Recording 5"></div>
+                    </div>
+                    <p class="progress-text">Recording 1 of 5</p>
+                </div>
+                
+                <button class="record-btn" id="record-btn" aria-label="Hold to record wake word">
+                    <div class="record-icon">🎤</div>
+                    <span>Hold to Record</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen -->
+        <div class="screen" id="onboarding">
+            <div class="onboarding-content">
+                <div class="onboarding-step active" id="welcome-step">
+                    <div class="step-icon">🎧</div>
+                    <h2>Welcome to AI Earbuds</h2>
+                    <p>Transform any Bluetooth earbuds into smart AI assistants with custom wake words and intelligent conversations powered by Google Gemini.</p>
+                    <button class="btn btn--primary btn--full-width" onclick="nextOnboardingStep()">Get Started</button>
+                </div>
+
+                <div class="onboarding-step" id="permissions-step">
+                    <div class="step-icon">🎤</div>
+                    <h2>Enable Microphone</h2>
+                    <p>We need microphone access for voice recognition and wake word detection. Your conversations are processed securely.</p>
+                    <button class="btn btn--primary btn--full-width" onclick="requestMicrophoneAccess()">Enable Microphone</button>
+                </div>
+
+                <div class="onboarding-step" id="api-step">
+                    <div class="step-icon">🤖</div>
+                    <h2>Connect AI Assistant</h2>
+                    <p>Enter your Google Gemini API key for intelligent conversations. Don't have one? Get it free from Google AI Studio.</p>
+                    <input type="password" id="onboarding-api-key" class="form-control" placeholder="Enter your Gemini API key" style="margin-bottom: 16px;">
+                    <p class="api-help-text"><a href="https://makersuite.google.com/app/apikey" target="_blank">Get your free API key here →</a></p>
+                    <div class="onboarding-actions">
+                        <button class="btn btn--secondary" onclick="skipApiSetup()">Skip for now</button>
+                        <button class="btn btn--primary" onclick="saveApiKeyAndContinue()">Save & Continue</button>
+                    </div>
+                </div>
+
+                <div class="onboarding-step" id="device-step">
+                    <div class="step-icon">📱</div>
+                    <h2>Connect Your Device</h2>
+                    <p>Connect your Bluetooth earbuds or use your device speakers to get started with AI conversations.</p>
+                    <div class="device-selection">
+                        <div class="device-option selected" data-device="speakers">
+                            <div class="device-icon">🔊</div>
+                            <span>Use Device Speakers</span>
+                        </div>
+                        <div class="device-option" data-device="bluetooth">
+                            <div class="device-icon">🎧</div>
+                            <span>Connect Bluetooth Earbuds</span>
+                        </div>
+                    </div>
+                    <button class="btn btn--primary btn--full-width" onclick="completeOnboarding()">Complete Setup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Test Modal -->
+        <div class="modal hidden" id="voice-test-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Voice Test</h3>
+                    <button class="close-btn" aria-label="Close modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="voice-test-area">
+                        <div class="listening-indicator">
+                            <div class="pulse-ring"></div>
+                            <div class="pulse-ring"></div>
+                            <div class="pulse-ring"></div>
+                            <div class="mic-icon">🎤</div>
+                        </div>
+                        <p class="test-instruction">Say your wake word to test detection</p>
+                        <div class="test-result hidden">
+                            <div class="result-icon success">✓</div>
+                            <p>Wake word detected successfully!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Key Modal -->
+        <div class="modal hidden" id="api-key-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Configure API Key</h3>
+                    <button class="close-btn" aria-label="Close modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="api-key-form">
+                        <p>Enter your Google Gemini API key to enable AI conversations:</p>
+                        <input type="password" id="api-key-input" class="form-control" placeholder="Enter your API key">
+                        <div class="api-key-help">
+                            <p><strong>Get your free API key:</strong></p>
+                            <ol>
+                                <li>Visit <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                                <li>Sign in with your Google account</li>
+                                <li>Click "Create API Key"</li>
+                                <li>Copy and paste it here</li>
+                            </ol>
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn btn--secondary" onclick="closeModal('api-key-modal')">Cancel</button>
+                            <button class="btn btn--primary" id="save-api-key">Save Key</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay hidden" id="loading-overlay">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p id="loading-text">Processing...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
